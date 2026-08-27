@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>書籍出版 方向性診断</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 <style>
   :root{
     --bg:#f5f2ec; --card:#fffdf9; --ink:#2b2622; --sub:#6b625a;
@@ -60,6 +61,18 @@
   .alt .an{font-weight:700;font-size:15px;margin:0 0 3px}
   .alt .ar{font-size:14px;color:var(--sub);margin:0}
   .note{font-size:12px;color:var(--sub);text-align:center;margin-top:26px}
+  /* PDF sheet only */
+  #resultSheet{background:var(--card)}
+  .sheet-head{display:none}
+  .sheet-foot{display:none}
+  .btn.pdf{background:#3a6d4f;color:#fff}
+  .btn.pdf:hover{background:#2e5840}
+  .pdf-mode .sheet-head{display:block;text-align:center;border-bottom:2px solid var(--accent);
+    padding-bottom:12px;margin-bottom:18px}
+  .pdf-mode .sheet-head .eb{color:var(--accent);font-size:11px;letter-spacing:.2em;margin:0}
+  .pdf-mode .sheet-head .tt{font-size:20px;font-weight:700;margin:4px 0 0}
+  .pdf-mode .sheet-foot{display:block;border-top:1px solid var(--line);margin-top:20px;
+    padding-top:10px;color:var(--sub);font-size:11px;text-align:center}
 </style>
 </head>
 <body>
@@ -271,20 +284,55 @@ function showResult(){
   });
   altHtml+=`</div>`;
 
+  const today=new Date().toLocaleDateString('ja-JP',{year:'numeric',month:'long',day:'numeric'});
+
   document.getElementById('quiz').style.display='none';
   const r=document.getElementById('result');
   r.style.display='block';
   r.innerHTML=`
-    <span class="badge">あなたにおすすめの方向性</span>
-    <h2>${DIRS[main].name}</h2>
-    <p class="catch">${DIRS[main].catch}</p>
-    <p class="desc">${DIRS[main].desc}</p>
-    ${bars}
-    ${altHtml}
-    <div class="nav" style="justify-content:center">
+    <div id="resultSheet">
+      <div class="sheet-head">
+        <p class="eb">BOOK PUBLISHING — 方向性診断結果</p>
+        <p class="tt">書籍出版 方向性診断</p>
+      </div>
+      <span class="badge">あなたにおすすめの方向性</span>
+      <h2>${DIRS[main].name}</h2>
+      <p class="catch">${DIRS[main].catch}</p>
+      <p class="desc">${DIRS[main].desc}</p>
+      ${bars}
+      ${altHtml}
+      <div class="sheet-foot">診断日：${today} ／ 書籍出版 方向性診断</div>
+    </div>
+    <div class="nav" style="justify-content:center;gap:10px;flex-wrap:wrap">
+      <button class="btn pdf" id="dlPdf">📄 結果をPDFで保存</button>
       <button class="btn ghost" onclick="location.reload()">もう一度診断する</button>
     </div>`;
+  document.getElementById('dlPdf').onclick=downloadPdf;
   r.scrollIntoView({behavior:'smooth'});
+}
+
+function downloadPdf(){
+  const btn=document.getElementById('dlPdf');
+  const sheet=document.getElementById('resultSheet');
+  const label=btn.textContent;
+  btn.textContent='作成中…'; btn.disabled=true;
+  sheet.classList.add('pdf-mode');
+  const opt={
+    margin:[10,10,10,10],
+    filename:'書籍出版_方向性診断結果.pdf',
+    image:{type:'jpeg',quality:0.98},
+    html2canvas:{scale:2,backgroundColor:'#fffdf9',useCORS:true},
+    jsPDF:{unit:'mm',format:'a4',orientation:'portrait'},
+    pagebreak:{mode:['css','legacy'],avoid:['.alt','.bar']}
+  };
+  html2pdf().set(opt).from(sheet).save().then(()=>{
+    sheet.classList.remove('pdf-mode');
+    btn.textContent=label; btn.disabled=false;
+  }).catch(()=>{
+    sheet.classList.remove('pdf-mode');
+    btn.textContent=label; btn.disabled=false;
+    alert('PDFの作成に失敗しました。通信環境をご確認のうえ、もう一度お試しください。');
+  });
 }
 render();
 </script>
