@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>書籍出版 方向性診断</title>
+<style>
+  :root{
+    --bg:#f5f2ec; --card:#fffdf9; --ink:#2b2622; --sub:#6b625a;
+    --accent:#8a6d3b; --accent2:#c8a86a; --line:#e5ded2; --sel:#f3ead6;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;
+    background:var(--bg);color:var(--ink);line-height:1.7;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:760px;margin:0 auto;padding:28px 18px 80px}
+  header.top{text-align:center;padding:18px 0 6px}
+  header.top .eyebrow{color:var(--accent);font-size:13px;letter-spacing:.2em;margin:0}
+  header.top h1{font-size:26px;margin:8px 0 4px}
+  header.top p{color:var(--sub);font-size:14px;margin:0}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;
+    padding:26px 24px;box-shadow:0 6px 24px rgba(80,60,30,.06);margin-top:22px}
+  .progress{height:6px;background:var(--line);border-radius:99px;overflow:hidden;margin-bottom:22px}
+  .progress > i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));
+    width:0;transition:width .3s}
+  .qnum{color:var(--accent);font-size:13px;letter-spacing:.1em;font-weight:700}
+  .qtext{font-size:20px;font-weight:700;margin:6px 0 4px}
+  .qhint{color:var(--sub);font-size:13px;margin:0 0 18px}
+  .opts{display:flex;flex-direction:column;gap:10px}
+  .opt{border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:14px 16px;
+    cursor:pointer;font-size:15px;transition:.15s;display:flex;align-items:center;gap:12px}
+  .opt:hover{border-color:var(--accent2);background:#fffaf0}
+  .opt.sel{border-color:var(--accent);background:var(--sel)}
+  .opt .mark{width:20px;height:20px;border:2px solid var(--line);border-radius:50%;flex:none;
+    display:flex;align-items:center;justify-content:center}
+  .opt.multi .mark{border-radius:5px}
+  .opt.sel .mark{border-color:var(--accent);background:var(--accent)}
+  .opt.sel .mark::after{content:"";width:8px;height:8px;background:#fff;border-radius:50%}
+  .opt.multi.sel .mark::after{border-radius:1px}
+  .nav{display:flex;justify-content:space-between;margin-top:22px;gap:12px}
+  button.btn{border:none;border-radius:99px;padding:12px 26px;font-size:15px;font-weight:700;
+    cursor:pointer;transition:.15s;font-family:inherit}
+  .btn.prime{background:var(--accent);color:#fff}
+  .btn.prime:disabled{background:#cfc6b5;cursor:not-allowed}
+  .btn.ghost{background:transparent;color:var(--sub);border:1px solid var(--line)}
+  .btn.prime:not(:disabled):hover{background:#75592d}
+  /* result */
+  .result .badge{display:inline-block;background:var(--accent);color:#fff;font-size:12px;
+    padding:4px 12px;border-radius:99px;letter-spacing:.1em}
+  .result h2{font-size:24px;margin:12px 0 2px}
+  .result .catch{color:var(--accent);font-weight:700;font-size:16px;margin:0 0 14px}
+  .result .desc{font-size:15px;margin:0 0 8px}
+  .bars{margin:22px 0 6px}
+  .bar{display:flex;align-items:center;gap:10px;margin:7px 0;font-size:13px}
+  .bar .nm{width:130px;flex:none;color:var(--sub)}
+  .bar .track{flex:1;height:10px;background:var(--line);border-radius:99px;overflow:hidden}
+  .bar .track > i{display:block;height:100%;background:linear-gradient(90deg,var(--accent2),var(--accent))}
+  .bar.top .nm{color:var(--ink);font-weight:700}
+  .alts h3{font-size:16px;margin:26px 0 10px;padding-top:20px;border-top:1px dashed var(--line)}
+  .alt{background:#fbf7ee;border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:10px 0}
+  .alt .an{font-weight:700;font-size:15px;margin:0 0 3px}
+  .alt .ar{font-size:14px;color:var(--sub);margin:0}
+  .note{font-size:12px;color:var(--sub);text-align:center;margin-top:26px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <p class="eyebrow">BOOK PUBLISHING</p>
+    <h1>書籍出版 方向性診断</h1>
+    <p>10の質問で、あなたに最適な出版の方向性を導きます</p>
+  </header>
+
+  <div class="card" id="quiz">
+    <div class="progress"><i id="bar"></i></div>
+    <div id="qbox"></div>
+    <div class="nav">
+      <button class="btn ghost" id="prev">戻る</button>
+      <button class="btn prime" id="next" disabled>次へ</button>
+    </div>
+  </div>
+
+  <div class="card result" id="result" style="display:none"></div>
+  <p class="note">© 書籍出版 方向性診断 ／ 相談・提案のためのツール</p>
+</div>
+
+<script>
+const DIRS = {
+  D1:{name:"自叙伝・自伝型", catch:"あなたの歩みそのものが、最強のコンテンツ。",
+    desc:"創業や人生の物語を綴ることで、読者の心を動かし、深い共感とファンを生みます。理念や生き様が伝わり、「この人だから」と選ばれる信頼の土台に。事業承継や集大成として想いを形に残したい方に最適です。",
+    alt:"自分の想いや歩みも伝えたいなら、自伝の要素を加えると人間的な信頼が一段深まります。"},
+  D2:{name:"企業・サービス紹介型", catch:"パンフレットの何倍も、深く伝わる会社の名刺。",
+    desc:"会社・商品・サービスの魅力を体系立てて伝え、認知と信頼を高める一冊。カタログでは伝わらないストーリーや価値観まで届き、ブランドの格を引き上げます。",
+    alt:"会社やサービスの認知も上げたいなら、この方向を組み合わせるとブランディング効果が加わります。"},
+  D3:{name:"集客・営業ツール型", catch:"本が、24時間働く営業マンになる。",
+    desc:"見込み客の悩みに応えるノウハウ本で、読んだ人が自然と問い合わせたくなる導線をつくります。「本＝営業名刺」として商談を有利にし、士業・コンサル・BtoBと相性抜群。受注に直結する一冊です。",
+    alt:"集客・売上にもつなげたいなら、ノウハウ本の要素を入れると問い合わせ導線が作れます。"},
+  D4:{name:"権威付け・肩書き型", catch:"「著者」という肩書きが、あなたの格を変える。",
+    desc:"本を出すことで専門家としての信用と権威が一段上がります。同業・取引先から「この人は本物」と見られ、講演・メディア出演・高単価案件へとつながります。",
+    alt:"専門家としての信用も高めたいなら、権威付けを意識した構成で選ばれやすくなります。"},
+  D5:{name:"採用・リクルーティング型", catch:"想いに共感する人材が、向こうから集まる。",
+    desc:"企業文化・働く魅力・社員の姿を伝え、価値観の合う人材を惹きつける一冊。採用説明会や求職者への配布で、ミスマッチの少ない応募を増やします。",
+    alt:"採用にも効かせたいなら、働く魅力を描くパートを加えると応募につながります。"},
+  D6:{name:"理念・ビジョン浸透型", catch:"言葉になった理念が、組織を一つにする。",
+    desc:"経営理念やビジョンを言語化し、社員・組織に浸透させる一冊。社内で配れば判断軸が揃い、社外には価値観で共感を生みます。組織を大きくしたい経営者に。",
+    alt:"理念を社内外に浸透させたいなら、この方向の構成が組織の一体感を高めます。"},
+  D7:{name:"専門知識・実用書型", catch:"あなたの知識を、第一人者の証に。",
+    desc:"専門・独自メソッドを体系化した教科書的な一冊。読者の課題解決に直結し、教材や講座への展開もしやすく、その分野の第一人者としての地位を築きます。",
+    alt:"ノウハウを体系立てて残したいなら、実用書の構成が知識の資産化に役立ちます。"},
+  D8:{name:"メッセージ・提言型", catch:"あなたの志が、共感の輪を広げる。",
+    desc:"社会や業界への主張・価値観を発信する一冊。共感と議論を生み、あなた（自社）の存在意義を鮮明にします。志で人を惹きつけたい方に。",
+    alt:"想いや主張も届けたいなら、提言パートを加えるとメッセージ性が際立ちます。"},
+};
+
+const QUESTIONS = [
+  {q:"本を出したい一番のきっかけ・動機は？", hint:"近いものを2つまで選べます", max:2, opts:[
+    {t:"自分の人生・歩みを形に残したい", p:{D1:3,D8:1}},
+    {t:"会社や商品・サービスをもっと知ってほしい", p:{D2:3,D3:1}},
+    {t:"見込み客からの問い合わせ・売上を増やしたい", p:{D3:3,D2:1}},
+    {t:"専門家・第一人者としての信用や肩書きがほしい", p:{D4:3,D7:1}},
+    {t:"良い人材を採用したい・働く魅力を伝えたい", p:{D5:3,D6:1}},
+    {t:"社員や組織に理念・想いを浸透させたい", p:{D6:3,D1:1}},
+    {t:"自分のノウハウ・知識を体系化して伝えたい", p:{D7:3,D4:1}},
+    {t:"社会や業界に伝えたい主張・提言がある", p:{D8:3,D1:1}},
+  ]},
+  {q:"正直な「本音の狙い」に一番近いのは？", hint:"1つ選んでください", max:1, opts:[
+    {t:"自分の生きた証・満足感を得たい", p:{D1:3}},
+    {t:"「先生」「専門家」として見られ、格を上げたい", p:{D4:3,D7:1}},
+    {t:"とにかく仕事につなげたい・売上を伸ばしたい", p:{D3:3,D2:1}},
+    {t:"会社のブランド・信頼を底上げしたい", p:{D2:3,D4:1}},
+    {t:"人が集まる・まとまる会社にしたい", p:{D5:2,D6:2}},
+    {t:"自分の考え・メッセージを世に問いたい", p:{D8:3,D1:1}},
+  ]},
+  {q:"一番読んでほしい相手は？", hint:"1つ選んでください", max:1, opts:[
+    {t:"見込み客・お客様", p:{D3:2,D2:2}},
+    {t:"同業・取引先など業界の人", p:{D4:3}},
+    {t:"これから採用したい求職者", p:{D5:3}},
+    {t:"自社の社員", p:{D6:3}},
+    {t:"一般の読者・世の中の人", p:{D1:2,D8:2}},
+    {t:"教えたい生徒・後進・受講者", p:{D7:3}},
+  ]},
+  {q:"今、事業で一番解決したい課題は？", hint:"1つ選んでください", max:1, opts:[
+    {t:"売上・集客が足りない", p:{D3:3,D2:1}},
+    {t:"認知度・ブランド力が弱い", p:{D2:3,D4:1}},
+    {t:"良い人が採れない", p:{D5:3}},
+    {t:"組織・社員がまとまらない", p:{D6:3}},
+    {t:"事業承継・自分の集大成を残したい", p:{D1:3}},
+    {t:"専門家としての立ち位置を確立したい", p:{D4:2,D7:2}},
+    {t:"課題というより、発信したい想いがある", p:{D8:3}},
+  ]},
+  {q:"出版後「これが起きたら成功」は？", hint:"1つ選んでください", max:1, opts:[
+    {t:"問い合わせ・受注が増える", p:{D3:3}},
+    {t:"ブランド認知・信頼が上がる", p:{D2:2,D4:1}},
+    {t:"応募・採用が増える", p:{D5:3}},
+    {t:"社員の意識や行動が変わる", p:{D6:3}},
+    {t:"自分の名前・実績が形に残る", p:{D1:3}},
+    {t:"読者から共感・反響が得られる", p:{D8:3,D1:1}},
+    {t:"講座・教材として使える", p:{D7:3,D4:1}},
+  ]},
+  {q:"読者に一番取ってほしい行動は？", hint:"1つ選んでください", max:1, opts:[
+    {t:"問い合わせ・相談してほしい", p:{D3:3}},
+    {t:"商品・サービスを買ってほしい", p:{D2:3}},
+    {t:"会社に応募してほしい", p:{D5:3}},
+    {t:"自分に共感・ファンになってほしい", p:{D1:2,D8:2}},
+    {t:"考え方・行動を変えてほしい", p:{D6:2,D7:2}},
+    {t:"主張に賛同・議論してほしい", p:{D8:3}},
+  ]},
+  {q:"一番豊富にある「語れる素材」は？", hint:"1つ選んでください", max:1, opts:[
+    {t:"波乱万丈な人生・創業ストーリー", p:{D1:3}},
+    {t:"商品・サービスの実績・お客様事例", p:{D2:2,D3:2}},
+    {t:"独自のノウハウ・メソッド", p:{D7:2,D4:2}},
+    {t:"会社の文化・理念・社員のエピソード", p:{D6:2,D5:2}},
+    {t:"社会・業界への問題意識・持論", p:{D8:3}},
+  ]},
+  {q:"本を主にどう使いたい？", hint:"1つ選んでください", max:1, opts:[
+    {t:"営業・商談で配って信頼を得る", p:{D3:3,D4:1}},
+    {t:"書店・ネットで広く売りたい", p:{D2:2,D8:1}},
+    {t:"社内で配って共有したい", p:{D6:3}},
+    {t:"採用説明会・求職者に渡したい", p:{D5:3}},
+    {t:"講演・セミナー登壇や教材に使いたい", p:{D4:2,D7:2}},
+    {t:"記念・贈答として大切な人に渡したい", p:{D1:3}},
+  ]},
+  {q:"個人名で出す？会社として出す？", hint:"1つ選んでください", max:1, opts:[
+    {t:"個人（自分）の名前で", p:{D1:2,D4:1,D7:1,D8:1}},
+    {t:"会社・団体として", p:{D2:2,D5:1,D6:1}},
+    {t:"個人名だが会社の看板も背負って", p:{D3:1,D4:1,D2:1}},
+  ]},
+  {q:"出版で一番起こしたい「変化」の対象は？", hint:"1つ選んでください", max:1, opts:[
+    {t:"自分自身（立場・信用・満足）", p:{D1:2,D4:2}},
+    {t:"会社・事業（売上・採用・組織）", p:{D2:1,D3:1,D5:1,D6:1}},
+    {t:"社会・世の中", p:{D8:3,D1:1}},
+  ]},
+];
+
+let idx = 0;
+const answers = QUESTIONS.map(()=>[]); // 各問：選択されたoptインデックス配列
+
+const qbox=document.getElementById('qbox');
+const bar=document.getElementById('bar');
+const prevBtn=document.getElementById('prev');
+const nextBtn=document.getElementById('next');
+
+function render(){
+  const Q=QUESTIONS[idx];
+  bar.style.width=((idx)/QUESTIONS.length*100)+'%';
+  let html=`<div class="qnum">Q${idx+1} / ${QUESTIONS.length}</div>
+    <div class="qtext">${Q.q}</div>
+    <div class="qhint">${Q.hint}</div><div class="opts">`;
+  Q.opts.forEach((o,i)=>{
+    const sel=answers[idx].includes(i)?'sel':'';
+    const multi=Q.max>1?'multi':'';
+    html+=`<div class="opt ${multi} ${sel}" data-i="${i}"><span class="mark"></span><span>${o.t}</span></div>`;
+  });
+  html+=`</div>`;
+  qbox.innerHTML=html;
+  qbox.querySelectorAll('.opt').forEach(el=>{
+    el.onclick=()=>pick(parseInt(el.dataset.i));
+  });
+  prevBtn.style.visibility = idx===0?'hidden':'visible';
+  nextBtn.textContent = idx===QUESTIONS.length-1?'結果を見る':'次へ';
+  updateNext();
+}
+function pick(i){
+  const Q=QUESTIONS[idx];
+  const a=answers[idx];
+  const pos=a.indexOf(i);
+  if(Q.max===1){ answers[idx]=[i]; }
+  else{
+    if(pos>=0) a.splice(pos,1);
+    else{ if(a.length>=Q.max) a.shift(); a.push(i); }
+  }
+  render();
+}
+function updateNext(){ nextBtn.disabled = answers[idx].length===0; }
+
+nextBtn.onclick=()=>{
+  if(answers[idx].length===0) return;
+  if(idx<QUESTIONS.length-1){ idx++; render(); }
+  else showResult();
+};
+prevBtn.onclick=()=>{ if(idx>0){ idx--; render(); } };
+
+function score(){
+  const s={D1:0,D2:0,D3:0,D4:0,D5:0,D6:0,D7:0,D8:0};
+  answers.forEach((sel,qi)=>{
+    sel.forEach(oi=>{
+      const p=QUESTIONS[qi].opts[oi].p;
+      for(const k in p) s[k]+=p[k];
+    });
+  });
+  return s;
+}
+function showResult(){
+  bar.style.width='100%';
+  const s=score();
+  const ranked=Object.keys(s).sort((a,b)=>s[b]-s[a]);
+  const max=s[ranked[0]]||1;
+  const main=ranked[0];
+  const alts=ranked.slice(1,4).filter(k=>s[k]>0);
+
+  let bars=`<div class="bars">`;
+  ranked.forEach(k=>{
+    const w=Math.round(s[k]/max*100);
+    bars+=`<div class="bar ${k===main?'top':''}"><span class="nm">${DIRS[k].name}</span>
+      <span class="track"><i style="width:${w}%"></i></span></div>`;
+  });
+  bars+=`</div>`;
+
+  let altHtml=`<div class="alts"><h3>あわせて検討したい方向性</h3>`;
+  alts.forEach(k=>{
+    altHtml+=`<div class="alt"><p class="an">${DIRS[k].name}</p><p class="ar">${DIRS[k].alt}</p></div>`;
+  });
+  altHtml+=`</div>`;
+
+  document.getElementById('quiz').style.display='none';
+  const r=document.getElementById('result');
+  r.style.display='block';
+  r.innerHTML=`
+    <span class="badge">あなたにおすすめの方向性</span>
+    <h2>${DIRS[main].name}</h2>
+    <p class="catch">${DIRS[main].catch}</p>
+    <p class="desc">${DIRS[main].desc}</p>
+    ${bars}
+    ${altHtml}
+    <div class="nav" style="justify-content:center">
+      <button class="btn ghost" onclick="location.reload()">もう一度診断する</button>
+    </div>`;
+  r.scrollIntoView({behavior:'smooth'});
+}
+render();
+</script>
+</body>
+</html>
