@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>書籍出版 方向性診断</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 <style>
   :root{
     --bg:#f5f2ec; --card:#fffdf9; --ink:#2b2622; --sub:#6b625a;
@@ -72,6 +73,9 @@
   .pdf-mode .sheet-head .tt{font-size:20px;font-weight:700;margin:4px 0 0}
   .pdf-mode .sheet-foot{display:block;border-top:1px solid var(--line);margin-top:20px;
     padding-top:10px;color:var(--sub);font-size:11px;text-align:center}
+  #resultSheet.pdf-mode{padding:26px 30px;background:#fffdf9;border-radius:0}
+  .pdf-mode .bar .track > i{background:var(--accent2)}
+  .pdf-mode .bar.top .track > i{background:var(--accent)}
   /* 印刷（PDF保存）時 */
   @media print{
     @page{margin:14mm}
@@ -323,11 +327,37 @@ function showResult(){
       <div class="sheet-foot">診断日：${today} ／ 書籍出版 方向性診断</div>
     </div>
     <div class="nav" style="justify-content:center;gap:10px;flex-wrap:wrap">
-      <button class="btn pdf" id="dlPdf">📄 結果をPDFで保存 / 印刷</button>
+      <button class="btn pdf" id="dlPdf">📄 結果をPDFでダウンロード</button>
       <button class="btn ghost" onclick="location.reload()">もう一度診断する</button>
     </div>`;
-  document.getElementById('dlPdf').onclick=()=>window.print();
+  document.getElementById('dlPdf').onclick=downloadPdf;
   r.scrollIntoView({behavior:'smooth'});
+}
+
+function downloadPdf(){
+  const btn=document.getElementById('dlPdf');
+  const sheet=document.getElementById('resultSheet');
+  const label=btn.textContent;
+  btn.textContent='作成中…'; btn.disabled=true;
+  window.scrollTo(0,0);
+  sheet.classList.add('pdf-mode');
+  const opt={
+    margin:[12,16,14,16], // 上,左,下,右(mm) … 左右16mmで余白を確保
+    filename:'書籍出版_方向性診断結果.pdf',
+    image:{type:'jpeg',quality:0.98},
+    html2canvas:{scale:2, backgroundColor:'#fffdf9', scrollX:0, scrollY:0,
+      windowWidth:sheet.scrollWidth},
+    jsPDF:{unit:'mm',format:'a4',orientation:'portrait'},
+    pagebreak:{mode:['css','legacy'], avoid:['.alt','.bar','.result h2']}
+  };
+  html2pdf().set(opt).from(sheet).save().then(()=>{
+    sheet.classList.remove('pdf-mode');
+    btn.textContent=label; btn.disabled=false;
+  }).catch(()=>{
+    sheet.classList.remove('pdf-mode');
+    btn.textContent=label; btn.disabled=false;
+    alert('PDFの作成に失敗しました。通信環境をご確認のうえ、もう一度お試しください。');
+  });
 }
 
 render();
