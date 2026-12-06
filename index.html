@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>書籍出版 方向性診断</title>
+<title>マンガ・書籍ブランディング方向性診断</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 <style>
   :root{
@@ -100,7 +100,7 @@
 <div class="wrap">
   <header class="top">
     <p class="eyebrow">BOOK PUBLISHING</p>
-    <h1>書籍出版 方向性診断</h1>
+    <h1>マンガ・書籍ブランディング方向性診断</h1>
     <p>10の質問で、あなたに最適な出版の方向性を導きます</p>
   </header>
 
@@ -114,7 +114,7 @@
   </div>
 
   <div class="card result" id="result" style="display:none"></div>
-  <p class="note">© 書籍出版 方向性診断 ／ 相談・提案のためのツール</p>
+  <p class="note">© マンガ・書籍ブランディング方向性診断 ／ 相談・提案のためのツール</p>
 </div>
 
 <script>
@@ -316,7 +316,7 @@ function showResult(){
     <div id="resultSheet">
       <div class="sheet-head">
         <p class="eb">BOOK PUBLISHING — 方向性診断結果</p>
-        <p class="tt">書籍出版 方向性診断</p>
+        <p class="tt">マンガ・書籍ブランディング方向性診断</p>
       </div>
       <span class="badge">あなたにおすすめの方向性</span>
       <h2>${DIRS[main].name}</h2>
@@ -324,7 +324,7 @@ function showResult(){
       <p class="desc">${DIRS[main].desc}</p>
       ${bars}
       ${altHtml}
-      <div class="sheet-foot">診断日：${today} ／ 書籍出版 方向性診断</div>
+      <div class="sheet-foot">診断日：${today} ／ マンガ・書籍ブランディング方向性診断</div>
     </div>
     <div class="nav" style="justify-content:center;gap:10px;flex-wrap:wrap">
       <button class="btn pdf" id="dlPdf">📄 結果をPDFでダウンロード</button>
@@ -359,7 +359,7 @@ function buildPdfNode(){
   node.innerHTML=`
     <div style="text-align:center;border-bottom:2px solid #8a6d3b;padding-bottom:14px;margin-bottom:20px">
       <div style="color:#8a6d3b;font-size:11px;letter-spacing:3px">BOOK PUBLISHING &mdash; 方向性診断結果</div>
-      <div style="font-size:22px;font-weight:700;margin-top:6px">書籍出版 方向性診断</div>
+      <div style="font-size:22px;font-weight:700;margin-top:6px">マンガ・書籍ブランディング方向性診断</div>
     </div>
     <span style="display:inline-block;background:#8a6d3b;color:#fff;font-size:12px;padding:5px 14px;border-radius:14px;letter-spacing:1px">あなたにおすすめの方向性</span>
     <div style="font-size:25px;font-weight:700;margin:14px 0 3px">${esc(DIRS[R.main].name)}</div>
@@ -371,7 +371,7 @@ function buildPdfNode(){
       ${altRows}
     </div>
     <div style="border-top:1px solid #e5ded2;margin-top:22px;padding-top:11px;color:#6b625a;font-size:11px;text-align:center">
-      診断日：${esc(R.today)} ／ 書籍出版 方向性診断
+      診断日：${esc(R.today)} ／ マンガ・書籍ブランディング方向性診断
     </div>`;
   return node;
 }
@@ -399,7 +399,7 @@ function downloadPdf(){
     btn.textContent=label; btn.disabled=false; };
   const opt={
     margin:[12,15,14,15], // 上,左,下,右(mm) 左右に余白
-    filename:'書籍出版_方向性診断結果.pdf',
+    filename:'マンガ・書籍ブランディング方向性診断結果.pdf',
     image:{type:'jpeg',quality:0.98},
     html2canvas:{scale:2, backgroundColor:'#fffdf9'},
     jsPDF:{unit:'mm',format:'a4',orientation:'portrait'},
