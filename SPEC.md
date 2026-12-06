@@ -28,7 +28,12 @@
 - [x] 実装（`index.html` 単一ファイル、ビルド不要）
 
 ## ファイル構成
-- `index.html` … 診断アプリ本体（ブラウザで開くだけで動く）
+- `index.html` … 診断アプリ本体（ブラウザで開くだけで動く／PDFワンクリックDL付き）
 - `設問と配点.md` … 設問・選択肢・配点の元データ
 - `結果文.md` … 8方向の結果表示文
 - `SPEC.md` … この設計メモ
+
+## 公開
+- GitHub: `snssenyousk-bot/shoseki-shuppan-quiz`
+- 公開URL: https://shoseki-shuppan-quiz.vercel.app
+- PDF出力：完全インラインDOM生成方式（`CLAUDE.md` の「PDF出力の効く作り方」参照）。実機確認済み。
